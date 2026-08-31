@@ -1,8 +1,6 @@
 # Datasets & Large files
 dataset/
 datasets/
-*.zip
-datasets.zip
 
 
 # Python
