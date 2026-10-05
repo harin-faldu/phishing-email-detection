@@ -1,0 +1,110 @@
+{
+  "Logistic Regression (C=1.0)": {
+    "test_accuracy": 0.9754,
+    "test_precision": 0.9708,
+    "test_recall": 0.9802,
+    "test_f1_score": 0.9755,
+    "test_roc_auc": 0.9974,
+    "train_time_sec": 0.81,
+    "confusion_matrix": [
+      [
+        3882,
+        118
+      ],
+      [
+        79,
+        3921
+      ]
+    ],
+    "cv_metrics": {
+      "cv_f1_mean": 0.978,
+      "cv_f1_std": 0.0022,
+      "cv_accuracy_mean": 0.9779,
+      "cv_accuracy_std": 0.0022,
+      "cv_precision_mean": 0.9737,
+      "cv_recall_mean": 0.9823,
+      "cv_roc_auc_mean": 0.9976
+    }
+  },
+  "Multinomial Naive Bayes": {
+    "test_accuracy": 0.9473,
+    "test_precision": 0.9761,
+    "test_recall": 0.917,
+    "test_f1_score": 0.9456,
+    "test_roc_auc": 0.992,
+    "train_time_sec": 0.03,
+    "confusion_matrix": [
+      [
+        3910,
+        90
+      ],
+      [
+        332,
+        3668
+      ]
+    ],
+    "cv_metrics": {
+      "cv_f1_mean": 0.9472,
+      "cv_f1_std": 0.0029,
+      "cv_accuracy_mean": 0.9488,
+      "cv_accuracy_std": 0.0028,
+      "cv_precision_mean": 0.977,
+      "cv_recall_mean": 0.9192,
+      "cv_roc_auc_mean": 0.9927
+    }
+  },
+  "SGD Classifier (Modified Huber)": {
+    "test_accuracy": 0.9812,
+    "test_precision": 0.9779,
+    "test_recall": 0.9848,
+    "test_f1_score": 0.9813,
+    "test_roc_auc": 0.9976,
+    "train_time_sec": 0.16,
+    "confusion_matrix": [
+      [
+        3911,
+        89
+      ],
+      [
+        61,
+        3939
+      ]
+    ],
+    "cv_metrics": {
+      "cv_f1_mean": 0.982,
+      "cv_f1_std": 0.0016,
+      "cv_accuracy_mean": 0.9819,
+      "cv_accuracy_std": 0.0016,
+      "cv_precision_mean": 0.9781,
+      "cv_recall_mean": 0.9859,
+      "cv_roc_auc_mean": 0.9979
+    }
+  },
+  "Random Forest (100 Trees)": {
+    "test_accuracy": 0.957,
+    "test_precision": 0.9369,
+    "test_recall": 0.98,
+    "test_f1_score": 0.958,
+    "test_roc_auc": 0.9929,
+    "train_time_sec": 12.04,
+    "confusion_matrix": [
+      [
+        3736,
+        264
+      ],
+      [
+        80,
+        3920
+      ]
+    ],
+    "cv_metrics": {
+      "cv_f1_mean": 0.9599,
+      "cv_f1_std": 0.0027,
+      "cv_accuracy_mean": 0.9591,
+      "cv_accuracy_std": 0.0027,
+      "cv_precision_mean": 0.9417,
+      "cv_recall_mean": 0.9788,
+      "cv_roc_auc_mean": 0.9937
+    }
+  }
+}

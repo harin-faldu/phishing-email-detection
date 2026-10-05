@@ -1,6 +1,10 @@
 # Datasets & Large files
 dataset/
 datasets/
+backend/ml/data/*.csv
+backend/ml/data/*.parquet
+backend/ml/models/artifacts/*.joblib
+backend/ml/models/artifacts/*.pkl
 
 
 # Python

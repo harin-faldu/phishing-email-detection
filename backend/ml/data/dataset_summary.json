@@ -1,0 +1,17 @@
+{
+  "total_raw_records": 164972,
+  "total_clean_records": 163936,
+  "label_distribution": {
+    "legitimate_ham_0": 78479,
+    "phishing_spam_1": 85457
+  },
+  "source_distribution": {
+    "phishing_email_kaggle": 82048,
+    "ceas_08": 38963,
+    "enron": 29419,
+    "spam_assassin": 5802,
+    "nigerian_fraud": 3293,
+    "ling": 2859,
+    "nazario": 1552
+  }
+}
