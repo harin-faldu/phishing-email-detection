@@ -1,346 +1,277 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CyberShield AI | Phishing Threat Intelligence Scanner</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --bg-dark: #080d1a;
-      --card-bg: rgba(16, 26, 48, 0.8);
-      --card-border: rgba(0, 242, 254, 0.2);
-      --cyan-neon: #00f2fe;
-      --blue-accent: #4facfe;
-      --red-phish: #ff3366;
-      --green-safe: #00e676;
-      --text-main: #f0f4f8;
-      --text-muted: #94a3b8;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      background: radial-gradient(circle at 10% 20%, #0d1b2a 0%, var(--bg-dark) 90%);
-      font-family: 'Outfit', sans-serif;
-      color: var(--text-main);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-    }
-    header {
-      padding: 20px 40px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 1px solid rgba(255,255,255,0.08);
-      backdrop-filter: blur(10px);
-    }
-    .logo {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      font-size: 22px;
-      font-weight: 800;
-      letter-spacing: 0.5px;
-      background: linear-gradient(135deg, var(--cyan-neon), var(--blue-accent));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-    .badge {
-      background: rgba(0, 242, 254, 0.1);
-      border: 1px solid var(--cyan-neon);
-      color: var(--cyan-neon);
-      padding: 4px 10px;
-      border-radius: 20px;
-      font-size: 11px;
-      font-family: 'JetBrains Mono', monospace;
-    }
-    main {
-      max-width: 1200px;
-      margin: 30px auto;
-      padding: 0 20px;
-      width: 100%;
-      flex: 1;
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: 1.2fr 1fr;
-      gap: 30px;
-    }
-    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
-    .card {
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      border-radius: 16px;
-      padding: 24px;
-      backdrop-filter: blur(16px);
-      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
-    }
-    h2 { font-size: 17px; margin-bottom: 14px; font-weight: 700; display: flex; align-items: center; gap: 8px; color: var(--cyan-neon); }
-    .form-group { margin-bottom: 12px; }
-    label { display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 4px; }
-    input, textarea {
-      width: 100%;
-      background: rgba(8, 13, 26, 0.85);
-      border: 1px solid rgba(255,255,255,0.15);
-      border-radius: 8px;
-      padding: 10px 12px;
-      color: var(--text-main);
-      font-family: 'Outfit', sans-serif;
-      font-size: 13px;
-      transition: all 0.2s;
-    }
-    input:focus, textarea:focus {
-      outline: none;
-      border-color: var(--cyan-neon);
-      box-shadow: 0 0 10px rgba(0, 242, 254, 0.3);
-    }
-    textarea { height: 140px; resize: vertical; font-family: 'JetBrains Mono', monospace; font-size: 12px; }
-    .btn-scan {
-      width: 100%;
-      background: linear-gradient(135deg, var(--cyan-neon), var(--blue-accent));
-      color: #040914;
-      font-weight: 700;
-      border: none;
-      border-radius: 8px;
-      padding: 12px;
-      font-size: 14px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      transition: transform 0.15s, box-shadow 0.2s;
-    }
-    .btn-scan:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0, 242, 254, 0.4); }
-    .result-placeholder {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      height: 100%;
-      color: var(--text-muted);
-      text-align: center;
-      gap: 12px;
-      min-height: 320px;
-    }
-    .verdict-box {
-      border-radius: 12px;
-      padding: 16px;
-      text-align: center;
-      margin-bottom: 16px;
-    }
-    .verdict-phish {
-      background: rgba(255, 51, 102, 0.15);
-      border: 1px solid var(--red-phish);
-    }
-    .verdict-safe {
-      background: rgba(0, 230, 118, 0.15);
-      border: 1px solid var(--green-safe);
-    }
-    .verdict-title {
-      font-size: 22px;
-      font-weight: 800;
-      letter-spacing: 1px;
-    }
-    .threat-tag {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 11px;
-      font-weight: 700;
-      margin-top: 4px;
-    }
-    .meter-container {
-      margin: 16px 0;
-    }
-    .meter-bar {
-      height: 10px;
-      background: rgba(255,255,255,0.1);
-      border-radius: 5px;
-      overflow: hidden;
-      display: flex;
-    }
-    .meter-fill-phish { background: linear-gradient(90deg, #ff9900, var(--red-phish)); transition: width 0.6s ease-out; }
-    .indicator-list { list-style: none; margin-top: 10px; }
-    .indicator-item {
-      font-size: 12px;
-      padding: 8px 12px;
-      background: rgba(255, 51, 102, 0.08);
-      border-left: 3px solid var(--red-phish);
-      margin-bottom: 8px;
-      border-radius: 0 6px 6px 0;
-    }
-    .indicator-safe {
-      background: rgba(0, 230, 118, 0.08);
-      border-left: 3px solid var(--green-safe);
-    }
-    .sample-btn {
-      background: rgba(255,255,255,0.06);
-      border: 1px solid rgba(255,255,255,0.1);
-      color: var(--text-muted);
-      padding: 5px 10px;
-      border-radius: 6px;
-      font-size: 11px;
-      cursor: pointer;
-      margin-right: 6px;
-      margin-bottom: 10px;
-    }
-    .sample-btn:hover { background: rgba(0,242,254,0.1); color: var(--cyan-neon); }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Phishing Email Scanner</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f2ecd9;
+    --paper-panel:#e9e1c7;
+    --ink:#17140f;
+    --ink-soft:#4a4335;
+    --accent:#c2410c;
+    --accent-soft:#e2a07a;
+    --line:#d8cfae;
+    --good:#2f6b3a;
+    --bad:#b33018;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:'Inter',sans-serif;
+    padding:28px 16px 80px;
+  }
+  .wrap{max-width:900px;margin:0 auto;}
+  .masthead{margin-bottom:28px;}
+  .masthead h1{font-size:26px;margin:0 0 6px;letter-spacing:-0.01em;}
+  .masthead p{margin:0;color:var(--ink-soft);font-size:14.5px;max-width:620px;line-height:1.5;}
+
+  .card{
+    background:var(--paper-panel);
+    border:1px solid var(--line);
+    border-radius:4px;
+    margin-bottom:22px;
+    box-shadow:0 3px 0 rgba(23,20,15,0.08);
+    overflow:hidden;
+  }
+  .bar{
+    background:var(--ink);
+    color:#f2ecd9;
+    display:flex; align-items:center; gap:12px;
+    padding:13px 18px;
+  }
+  .badge{
+    background:var(--accent);
+    color:#fff;
+    font-family:'JetBrains Mono',monospace;
+    font-weight:700; font-size:12px;
+    padding:3px 8px; border-radius:3px;
+    letter-spacing:0.03em;
+  }
+  .bar h2{font-size:14.5px;margin:0;letter-spacing:0.06em;text-transform:uppercase;font-weight:700;}
+  .body{padding:20px;}
+
+  label{
+    display:block; font-family:'JetBrains Mono',monospace; font-size:11px;
+    letter-spacing:0.06em; text-transform:uppercase; color:var(--accent);
+    font-weight:600; margin:14px 0 6px;
+  }
+  label:first-child{margin-top:0;}
+  input[type=text], textarea{
+    width:100%; background:#fbf8ee; border:1px solid var(--line);
+    border-radius:3px; padding:10px 11px; font-family:'JetBrains Mono',monospace;
+    font-size:13px; color:var(--ink); resize:vertical;
+  }
+  textarea{min-height:120px;}
+  input::placeholder, textarea::placeholder{color:#a79f86;}
+
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  @media (max-width:620px){.row2{grid-template-columns:1fr;}}
+
+  .actions{display:flex; gap:10px; margin-top:18px; flex-wrap:wrap; align-items:center;}
+  button{
+    font-family:'JetBrains Mono',monospace; font-weight:700; font-size:12.5px;
+    letter-spacing:0.03em; text-transform:uppercase;
+    border-radius:3px; padding:11px 18px; cursor:pointer; border:1px solid transparent;
+  }
+  .btn-primary{background:var(--ink); color:var(--paper); }
+  .btn-primary:hover{background:#000;}
+  .btn-ghost{background:transparent; border-color:var(--ink); color:var(--ink);}
+  .btn-ghost:hover{background:rgba(23,20,15,0.07);}
+  .file-label{
+    font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--ink-soft);
+  }
+
+  #result{display:none;}
+  .verdict-row{display:flex; gap:14px; flex-wrap:wrap; margin-bottom:16px;}
+  .verdict-pill{
+    font-family:'JetBrains Mono',monospace; font-weight:700; font-size:14px;
+    padding:8px 14px; border-radius:3px; letter-spacing:0.03em;
+  }
+  .v-phish{background:var(--bad); color:#fff;}
+  .v-legit{background:var(--good); color:#fff;}
+  .conf{font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--ink-soft); align-self:center;}
+
+  .indicator-list{list-style:none; margin:0; padding:0;}
+  .indicator-list li{
+    padding:9px 12px; background:#fbf8ee; border:1px solid var(--line);
+    border-left:3px solid var(--bad); border-radius:2px; margin-bottom:7px;
+    font-size:13px; line-height:1.4;
+  }
+  .indicator-list.positive li{border-left-color:var(--good);}
+
+  .meta-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px;}
+  @media (max-width:620px){.meta-grid{grid-template-columns:1fr;}}
+  .meta-item{font-size:12.5px; color:var(--ink-soft);}
+  .meta-item b{color:var(--ink); font-family:'JetBrains Mono',monospace; font-weight:600;}
+
+  table{width:100%; border-collapse:collapse; font-size:12.5px; font-family:'JetBrains Mono',monospace;}
+  th,td{padding:8px 10px; border-bottom:1px solid var(--line); text-align:left;}
+  th{text-transform:uppercase; letter-spacing:0.04em; color:var(--accent); font-size:10.5px;}
+  tr.best td{font-weight:700;}
+
+  .err{color:var(--bad); font-family:'JetBrains Mono',monospace; font-size:12.5px; margin-top:10px; display:none;}
+  .hint{font-size:11.5px;color:var(--ink-soft);margin-top:8px;}
+</style>
 </head>
 <body>
-  <header>
-    <div class="logo">
-      <span>🛡️ CYBERSHIELD AI</span>
-    </div>
-    <div class="badge" id="headerMetrics">Multi-Layer ML Pipeline Active</div>
-  </header>
+<div class="wrap">
 
-  <main>
-    <div class="grid">
-      <!-- Input Panel -->
-      <div class="card">
-        <h2><span>🔍</span> Threat Inspector</h2>
-        <div style="margin-bottom: 10px;">
-          <span style="font-size: 11px; color: var(--text-muted); margin-right: 6px;">Load Sample:</span>
-          <button class="sample-btn" onclick="loadSample('mismatch')">🚨 Reply-To Spoofing</button>
-          <button class="sample-btn" onclick="loadSample('phish')">🚨 Urgency + IP Phishing</button>
-          <button class="sample-btn" onclick="loadSample('safe')">🟢 Legitimate Corporate</button>
+  <div class="masthead">
+    <h1>Phishing Email Scanner</h1>
+    <p>Paste an email's details below, or upload a raw .eml file. A trained classifier (header, subject, URL and NLP features) returns a verdict with an explainable threat breakdown.</p>
+  </div>
+
+  <div class="card">
+    <div class="bar"><span class="badge">01</span><h2>Scan an email</h2></div>
+    <div class="body">
+      <label>Sender (From)</label>
+      <input type="text" id="sender" placeholder="e.g. security@paypa1-support.com">
+
+      <div class="row2">
+        <div>
+          <label>Reply-To</label>
+          <input type="text" id="replyTo" placeholder="optional">
         </div>
-
-        <div class="form-group">
-          <label>From (Sender Header):</label>
-          <input type="text" id="sender" placeholder="e.g. PayPal Alerts <service@paypal.com>">
-        </div>
-
-        <div class="form-group">
-          <label>Reply-To (Optional Header):</label>
-          <input type="text" id="reply_to" placeholder="e.g. attacker@malicious-domain.ru">
-        </div>
-
-        <div class="form-group">
-          <label>Subject Line:</label>
-          <input type="text" id="subject" placeholder="e.g. URGENT: Your account has been suspended!">
-        </div>
-
-        <div class="form-group">
-          <label>Email Body / Content:</label>
-          <textarea id="body" placeholder="Paste full email text, URLs, or HTML content here..."></textarea>
-        </div>
-
-        <button class="btn-scan" onclick="performScan()" id="scanBtn">
-          <span>⚡</span> SCAN & ANALYZE THREAT
-        </button>
-      </div>
-
-      <!-- Result Panel -->
-      <div class="card" id="resultCard">
-        <h2><span>📊</span> AI Analysis & Explainability Breakdown</h2>
-        <div id="resultContent" class="result-placeholder">
-          <div style="font-size: 36px;">🛡️</div>
-          <p>Submit an email or load a test sample to view multi-layered threat evaluation.</p>
+        <div>
+          <label>Subject</label>
+          <input type="text" id="subject" placeholder="e.g. Your account will be suspended">
         </div>
       </div>
+
+      <label>Body</label>
+      <textarea id="bodyText" placeholder="Paste the full email body / message text here..."></textarea>
+
+      <div class="actions">
+        <button class="btn-primary" id="scanBtn">Scan Email</button>
+        <span class="file-label">or upload a file:</span>
+        <input type="file" id="fileInput" accept=".eml,.txt">
+        <button class="btn-ghost" id="scanFileBtn">Scan File</button>
+      </div>
+      <div class="hint">Nothing is stored — each scan runs once, live, against the model.</div>
+      <div class="err" id="errBox"></div>
     </div>
-  </main>
+  </div>
 
-  <script>
-    function loadSample(type) {
-      if (type === 'mismatch') {
-        document.getElementById('sender').value = 'PayPal Security <alerts@paypal.com>';
-        document.getElementById('reply_to').value = 'scammer@totally-different-domain.ru';
-        document.getElementById('subject').value = 'Your account status is pending confirmation';
-        document.getElementById('body').value = 'Hello customer, please reply to this email immediately with your verification code to prevent suspension.';
-      } else if (type === 'phish') {
-        document.getElementById('sender').value = 'Security Department <service-security@gmail.com>';
-        document.getElementById('reply_to').value = '';
-        document.getElementById('subject').value = 'URGENT: Unauthorized login detected!';
-        document.getElementById('body').value = 'Unauthorized login from unknown IP. Please verify your credentials immediately:\\nhttp://192.168.1.50/paypal-verify';
-      } else {
-        document.getElementById('sender').value = 'Harin Faldu <harin@enterprise.org>';
-        document.getElementById('reply_to').value = 'harin@enterprise.org';
-        document.getElementById('subject').value = 'Quarterly Sprint Retrospective & Action Items';
-        document.getElementById('body').value = 'Hi Team,\\n\\nPlease review the action items from today’s meeting. We will sync on Thursday for final release.\\n\\nBest regards,\\nHarin';
-      }
-    }
+  <div class="card" id="result">
+    <div class="bar"><span class="badge">02</span><h2>Verdict &amp; threat breakdown</h2></div>
+    <div class="body">
+      <div class="verdict-row">
+        <span class="verdict-pill" id="verdictPill">—</span>
+        <span class="conf" id="confText"></span>
+      </div>
+      <label>Threat indicators</label>
+      <ul class="indicator-list" id="threatList"></ul>
+      <ul class="indicator-list positive" id="positiveList"></ul>
+      <div class="meta-grid" id="metaGrid"></div>
+    </div>
+  </div>
 
-    async function performScan() {
-      const sender = document.getElementById('sender').value;
-      const reply_to = document.getElementById('reply_to').value;
-      const subject = document.getElementById('subject').value;
-      const body = document.getElementById('body').value;
-      const btn = document.getElementById('scanBtn');
-      const container = document.getElementById('resultContent');
+  <div class="card">
+    <div class="bar"><span class="badge">03</span><h2>Model benchmarks</h2></div>
+    <div class="body">
+      <table id="metricsTable">
+        <thead><tr><th>Model</th><th>CV F1</th><th>Test Acc.</th><th>Test F1</th><th>ROC-AUC</th></tr></thead>
+        <tbody><tr><td colspan="5">Loading…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
 
-      if (!body.trim() && !subject.trim()) {
-        alert('Please enter email subject or body text.');
-        return;
-      }
+</div>
 
-      btn.disabled = true;
-      btn.innerText = 'Analyzing Threat Vectors...';
+<script>
+const API = "/api/v1";
 
-      try {
-        const response = await fetch('/api/v1/detect/text', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ sender, reply_to, subject, body })
-        });
-        const data = await response.json();
+function esc(s){
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
 
-        const isPhish = data.verdict === 'PHISHING';
-        const phishPct = data.confidence.phishing_percentage;
-        const legitPct = data.confidence.legitimate_percentage;
+function showError(msg){
+  const box = document.getElementById('errBox');
+  box.textContent = msg;
+  box.style.display = msg ? 'block' : 'none';
+}
 
-        let indicatorsHtml = '';
-        if (data.threat_indicators && data.threat_indicators.length > 0) {
-          indicatorsHtml += '<h4 style="margin-top:14px; font-size:12px; color:var(--red-phish);">⚠️ Detected Threat Vectors & Linguistic Cues:</h4><ul class="indicator-list">';
-          data.threat_indicators.forEach(ind => {
-            indicatorsHtml += `<li class="indicator-item">${ind}</li>`;
-          });
-          indicatorsHtml += '</ul>';
-        }
-        if (data.positive_indicators && data.positive_indicators.length > 0) {
-          indicatorsHtml += '<h4 style="margin-top:14px; font-size:12px; color:var(--green-safe);">✅ Safety Markers:</h4><ul class="indicator-list">';
-          data.positive_indicators.forEach(ind => {
-            indicatorsHtml += `<li class="indicator-item indicator-safe">${ind}</li>`;
-          });
-          indicatorsHtml += '</ul>';
-        }
+function renderResult(data){
+  document.getElementById('result').style.display = 'block';
+  const pill = document.getElementById('verdictPill');
+  const isPhish = data.verdict === 'PHISHING';
+  pill.textContent = `${data.verdict} · ${data.threat_level}`;
+  pill.className = 'verdict-pill ' + (isPhish ? 'v-phish' : 'v-legit');
+  document.getElementById('confText').textContent =
+    `Phishing confidence: ${data.confidence.phishing_percentage}%  |  Legitimate: ${data.confidence.legitimate_percentage}%  |  Model: ${data.model_used}`;
 
-        container.innerHTML = `
-          <div class="verdict-box ${isPhish ? 'verdict-phish' : 'verdict-safe'}">
-            <div class="verdict-title" style="color: ${isPhish ? 'var(--red-phish)' : 'var(--green-safe)'};">
-              ${isPhish ? '🚨 PHISHING DETECTED' : '🟢 LEGITIMATE EMAIL'}
-            </div>
-            <div class="threat-tag" style="color: ${isPhish ? 'var(--red-phish)' : 'var(--green-safe)'};">
-              THREAT LEVEL: ${data.threat_level} (${phishPct}% Phishing Risk)
-            </div>
-          </div>
+  const tList = document.getElementById('threatList');
+  const pList = document.getElementById('positiveList');
+  tList.innerHTML = (data.threat_indicators || []).map(t => `<li>${esc(t)}</li>`).join('');
+  pList.innerHTML = (data.positive_indicators || []).map(t => `<li>${esc(t)}</li>`).join('');
 
-          <div class="meter-container">
-            <div style="display:flex; justify-content:space-between; font-size:11px; margin-bottom:4px; font-family:'JetBrains Mono';">
-              <span>Legitimate: ${legitPct}%</span>
-              <span>Phishing Risk: ${phishPct}%</span>
-            </div>
-            <div class="meter-bar">
-              <div class="meter-fill-phish" style="width: ${phishPct}%;"></div>
-            </div>
-          </div>
+  const m = data.extracted_metadata || {};
+  const urls = (m.detected_urls || []).map(esc).join(', ') || 'none';
+  document.getElementById('metaGrid').innerHTML = `
+    <div class="meta-item">Sender: <b>${esc(m.sender || '—')}</b></div>
+    <div class="meta-item">Reply-To: <b>${esc(m.reply_to || '—')}</b></div>
+    <div class="meta-item">Subject: <b>${esc(m.subject || '—')}</b></div>
+    <div class="meta-item">URLs found: <b>${m.url_count ?? 0}</b> (${urls})</div>
+  `;
+  document.getElementById('result').scrollIntoView({behavior:'smooth', block:'start'});
+}
 
-          <div style="font-size:11px; color:var(--text-muted); background:rgba(255,255,255,0.03); padding:8px; border-radius:6px; font-family:'JetBrains Mono';">
-            <div>Detected URLs: <b>${data.extracted_metadata.url_count}</b></div>
-            <div>Model Engine: <b>${data.model_used}</b> (5-Fold Cross-Validated)</div>
-          </div>
+async function scanText(){
+  showError('');
+  const payload = {
+    sender: document.getElementById('sender').value,
+    reply_to: document.getElementById('replyTo').value,
+    subject: document.getElementById('subject').value,
+    body: document.getElementById('bodyText').value
+  };
+  if(!payload.body.trim()){ showError('Enter a body / message to scan.'); return; }
+  try{
+    const res = await fetch(`${API}/detect/text`, {
+      method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload)
+    });
+    if(!res.ok){ const e = await res.json().catch(()=>({})); throw new Error(e.detail || `Request failed (${res.status})`); }
+    renderResult(await res.json());
+  }catch(e){ showError(e.message); }
+}
 
-          ${indicatorsHtml}
-        `;
-      } catch (err) {
-        container.innerHTML = `<div style="color:var(--red-phish);">Error during scan: ${err.message}</div>`;
-      } finally {
-        btn.disabled = false;
-        btn.innerHTML = '<span>⚡</span> SCAN & ANALYZE THREAT';
-      }
-    }
-  </script>
+async function scanFile(){
+  showError('');
+  const input = document.getElementById('fileInput');
+  if(!input.files.length){ showError('Choose a .eml or .txt file first.'); return; }
+  const fd = new FormData();
+  fd.append('file', input.files[0]);
+  try{
+    const res = await fetch(`${API}/detect/file`, { method:'POST', body: fd });
+    if(!res.ok){ const e = await res.json().catch(()=>({})); throw new Error(e.detail || `Request failed (${res.status})`); }
+    renderResult(await res.json());
+  }catch(e){ showError(e.message); }
+}
+
+document.getElementById('scanBtn').addEventListener('click', scanText);
+document.getElementById('scanFileBtn').addEventListener('click', scanFile);
+
+(async function loadMetrics(){
+  try{
+    const res = await fetch(`${API}/metrics`);
+    if(!res.ok) throw new Error();
+    const data = await res.json();
+    const rows = Object.entries(data).sort((a,b)=>b[1].test_f1_score - a[1].test_f1_score);
+    const best = rows[0][0];
+    document.querySelector('#metricsTable tbody').innerHTML = rows.map(([name, m]) => `
+      <tr class="${name===best ? 'best' : ''}">
+        <td>${esc(name)}${name===best ? ' ★' : ''}</td>
+        <td>${(m.cv_metrics.cv_f1_mean*100).toFixed(2)}%</td>
+        <td>${(m.test_accuracy*100).toFixed(2)}%</td>
+        <td>${(m.test_f1_score*100).toFixed(2)}%</td>
+        <td>${m.test_roc_auc.toFixed(4)}</td>
+      </tr>`).join('');
+  }catch(e){
+    document.querySelector('#metricsTable tbody').innerHTML = '<tr><td colspan="5">Metrics unavailable — run the training pipeline first.</td></tr>';
+  }
+})();
+</script>
 </body>
 </html>
