@@ -36,5 +36,8 @@ class Settings:
     MAX_BODY_CHARS: int = 50_000
     MAX_FILE_SIZE_BYTES: int = 10 * 1024 * 1024  # 10 MB
 
+    # VirusTotal (optional - checks go silent/no-op if unset)
+    VIRUSTOTAL_API_KEY: str = os.getenv("VIRUSTOTAL_API_KEY", "")
+
 
 settings = Settings()

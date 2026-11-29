@@ -3,6 +3,7 @@ fastapi>=0.115.0
 uvicorn[standard]>=0.32.0
 pydantic>=2.9.0
 python-multipart>=0.0.12
+requests>=2.31.0
 
 # Machine Learning & NLP (Pinned to avoid InconsistentVersionWarning)
 scikit-learn==1.6.1

@@ -64,6 +64,25 @@ Takes a few minutes on a laptop CPU; no GPU needed (it's TF-IDF + linear/tree mo
 ### Step 4 — Restart the server
 Nothing else to change — `predictor.py` loads whatever `.joblib` is in `artifacts/` at startup, and the frontend's "Model benchmarks" table reads `evaluation_metrics.json` live, so it'll reflect your new numbers automatically.
 
+## 3b. VirusTotal integration (new)
+
+Any URL found in the email, and any attachment on an uploaded `.eml`, is now also checked against VirusTotal. If VT flags either one as malicious, the verdict is forced to `PHISHING` / `CRITICAL` regardless of what the ML model alone said, and a line naming which vendor count flagged it is added to `threat_indicators` — no frontend changes needed, it just shows up in the existing list.
+
+To turn it on, get a free API key at https://www.virustotal.com/gui/join-us (free tier: 4 requests/min, 500/day) and set it before starting the server:
+
+```bash
+# Linux/macOS
+export VIRUSTOTAL_API_KEY=your_key_here
+# Windows (cmd)
+set VIRUSTOTAL_API_KEY=your_key_here
+```
+
+Without the key set, this is a complete no-op — nothing changes from before.
+
+Notes:
+- URLs/attachments VT hasn't seen before get submitted for scanning, but the result for a brand-new submission isn't instant — you'll see an indicator saying it was submitted; re-scan the same email a minute later to get the real verdict.
+- Capped at 5 URLs per scan to stay under the free-tier rate limit.
+
 ## 4. What's left to build (unchanged from before)
 
 - **Database / scan history** — not built at all yet. If you want persisted scan logs, you'd add SQLAlchemy + a Postgres/SQLite model and a couple of endpoints in `backend/app/api/v1/endpoints/`.

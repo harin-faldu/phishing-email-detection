@@ -23,6 +23,7 @@ def parse_eml_bytes(raw_bytes: bytes) -> dict:
     # Extract body
     body_text = ""
     html_content = ""
+    attachments = []
 
     if msg.is_multipart():
         for part in msg.walk():
@@ -30,6 +31,9 @@ def parse_eml_bytes(raw_bytes: bytes) -> dict:
             content_disposition = str(part.get("Content-Disposition", ""))
 
             if "attachment" in content_disposition:
+                payload = part.get_payload(decode=True)
+                if payload:
+                    attachments.append({"filename": part.get_filename() or "unnamed_attachment", "content": payload})
                 continue
 
             payload = part.get_payload(decode=True)
@@ -69,5 +73,6 @@ def parse_eml_bytes(raw_bytes: bytes) -> dict:
         "subject": subject.strip(),
         "date": date.strip(),
         "body": body_text.strip(),
-        "urls": list(urls)
+        "urls": list(urls),
+        "attachments": attachments
     }

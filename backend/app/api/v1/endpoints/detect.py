@@ -54,7 +54,8 @@ def scan_file(file: UploadFile = File(...)):
             reply_to=parsed["reply_to"],
             subject=parsed["subject"],
             body=parsed["body"],
-            urls=parsed["urls"]
+            urls=parsed["urls"],
+            attachments=parsed["attachments"]
         )
         return result
     except HTTPException:

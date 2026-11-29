@@ -219,6 +219,14 @@ function renderResult(data){
   document.getElementById('result').scrollIntoView({behavior:'smooth', block:'start'});
 }
 
+async function withLoading(btn, fn){
+  const original = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = 'Scanning...';
+  try{ await fn(); }
+  finally{ btn.disabled = false; btn.textContent = original; }
+}
+
 async function scanText(){
   showError('');
   const payload = {
@@ -250,8 +258,8 @@ async function scanFile(){
   }catch(e){ showError(e.message); }
 }
 
-document.getElementById('scanBtn').addEventListener('click', scanText);
-document.getElementById('scanFileBtn').addEventListener('click', scanFile);
+document.getElementById('scanBtn').addEventListener('click', () => withLoading(document.getElementById('scanBtn'), scanText));
+document.getElementById('scanFileBtn').addEventListener('click', () => withLoading(document.getElementById('scanFileBtn'), scanFile));
 
 (async function loadMetrics(){
   try{

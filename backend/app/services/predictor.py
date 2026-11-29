@@ -57,7 +57,7 @@ class PhishingPredictor:
             return [name for name, _ in contributions[:top_k]]
         return []
 
-    def predict(self, sender: str = "", reply_to: str = "", subject: str = "", body: str = "", urls: list = None) -> dict:
+    def predict(self, sender: str = "", reply_to: str = "", subject: str = "", body: str = "", urls: list = None, attachments: list = None) -> dict:
         """
         Runs multi-layered inference and generates a comprehensive explainable threat breakdown.
         """
@@ -134,6 +134,39 @@ class PhishingPredictor:
         if top_tokens and verdict == "PHISHING":
             tokens_str = ", ".join(f"'{t}'" for t in top_tokens)
             threat_indicators.append(f"Semantic language cues strongly associated with phishing: {tokens_str}.")
+
+        # 5. VirusTotal Checks (URLs + attachments) - no-op if VIRUSTOTAL_API_KEY is unset
+        from backend.app.services.virustotal import check_url, check_file
+        vt_hit = False
+        for u in (urls or [])[:5]:  # shortcut: capped at 5/scan for VT free-tier rate limit (4 req/min)
+            vt = check_url(u)
+            if not vt:
+                continue
+            if vt["status"] == "queued":
+                threat_indicators.append(f"VirusTotal has not seen '{vt['url']}' before — submitted for analysis, re-scan shortly for results.")
+            elif vt["malicious"] > 0:
+                vt_hit = True
+                threat_indicators.append(f"VirusTotal: {vt['malicious']}/{vt['total']} security vendors flag '{vt['url']}' as malicious.")
+            else:
+                positive_indicators.append(f"VirusTotal: '{vt['url']}' is clean across {vt['total']} vendors.")
+
+        for att in (attachments or []):
+            vt = check_file(att["content"], att["filename"])
+            if not vt:
+                continue
+            if vt["status"] == "queued":
+                threat_indicators.append(f"VirusTotal has not seen attachment '{vt['filename']}' before — uploaded for analysis, re-scan shortly for results.")
+            elif vt["malicious"] > 0:
+                vt_hit = True
+                threat_indicators.append(f"VirusTotal: attachment '{vt['filename']}' flagged malicious by {vt['malicious']}/{vt['total']} vendors.")
+            else:
+                positive_indicators.append(f"VirusTotal: attachment '{vt['filename']}' is clean across {vt['total']} vendors.")
+
+        if vt_hit:
+            verdict = "PHISHING"
+            threat_level = "CRITICAL"
+            phishing_confidence = max(phishing_confidence, 95.0)
+            legitimate_confidence = 100.0 - phishing_confidence
 
         # Fallback if no specific rule triggered but model still scored high phishing
         if not threat_indicators and verdict == "PHISHING":
